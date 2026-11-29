@@ -1,0 +1,12 @@
+{
+  "cleanmarket.name": "Clean Market",
+  "fml.menu.mods.info.description.cleanmarket": "Balance of the trades and of the loot, with a list of blocked enchantments.",
+  "cleanmarket.configuration.title": "Clean Market configuration",
+  "cleanmarket.configuration.blockedEnchantments": "Blocked enchantments",
+  "cleanmarket.configuration.enchantments": "Enchantments",
+  "cleanmarket.configuration.inTrades": "Block them in new offers",
+  "cleanmarket.configuration.cleanExistingOffers": "Clean the existing offers",
+  "cleanmarket.configuration.rerollAttempts": "New attempts for an offer",
+  "cleanmarket.configuration.inFishing": "Block them in fishing",
+  "cleanmarket.configuration.inChestLoot": "Block them in chest loot"
+}

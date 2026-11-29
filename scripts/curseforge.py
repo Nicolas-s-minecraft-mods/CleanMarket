@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish Markethold to CurseForge.
+"""Publish Clean Market to CurseForge.
 
     CURSEFORGE_TOKEN=... python3 scripts/curseforge.py publish --version 1.2.3 --notes notes.md
 
