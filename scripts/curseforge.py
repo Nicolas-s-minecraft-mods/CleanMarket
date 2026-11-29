@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish Markethold to CurseForge.
+"""Publish Clean Market to CurseForge.
 
     CURSEFORGE_TOKEN=... python3 scripts/curseforge.py publish --version 1.2.3 --notes notes.md
 
@@ -21,7 +21,7 @@ import urllib.request
 import uuid
 
 API = "https://minecraft.curseforge.com/api"
-USER_AGENT = "Nicolas-s-minecraft-mods/Markethold (release workflow)"
+USER_AGENT = "Nicolas-s-minecraft-mods/CleanMarket (release workflow)"
 TYPES = ("release", "beta", "alpha")
 LOADER = "NeoForge"
 ENVIRONMENTS = ("Client", "Server")

@@ -97,8 +97,8 @@ jobs:
       - name: Upload the jars
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: markethold-mod
-          path: build/libs/markethold-*.jar
+          name: cleanmarket-mod
+          path: build/libs/cleanmarket-*.jar
           if-no-files-found: error
 
   unit-tests:
@@ -143,6 +143,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: markethold-gametest-logs
+          name: cleanmarket-gametest-logs
           path: run-gametest/logs
           if-no-files-found: ignore

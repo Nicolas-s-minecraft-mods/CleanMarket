@@ -1,0 +1,12 @@
+{
+  "cleanmarket.name": "Clean Market",
+  "fml.menu.mods.info.description.cleanmarket": "Équilibrage des échanges et du butin, avec une liste d'enchantements bloqués.",
+  "cleanmarket.configuration.title": "Configuration de Clean Market",
+  "cleanmarket.configuration.blockedEnchantments": "Enchantements bloqués",
+  "cleanmarket.configuration.enchantments": "Enchantements",
+  "cleanmarket.configuration.inTrades": "Les bloquer dans les nouvelles offres",
+  "cleanmarket.configuration.cleanExistingOffers": "Nettoyer les offres existantes",
+  "cleanmarket.configuration.rerollAttempts": "Nouveaux essais pour une offre",
+  "cleanmarket.configuration.inFishing": "Les bloquer à la pêche",
+  "cleanmarket.configuration.inChestLoot": "Les bloquer dans le butin des coffres"
+}

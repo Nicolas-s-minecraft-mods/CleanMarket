@@ -1,6 +1,6 @@
 {
   "replace": false,
   "entries": [
-    "markethold:blocked_enchantments"
+    "cleanmarket:blocked_enchantments"
   ]
 }
