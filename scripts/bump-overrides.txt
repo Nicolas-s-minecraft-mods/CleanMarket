@@ -1,0 +1,8 @@
+# Bumps that replace the marker of a commit title (see scripts/version.py).
+# Format: <full commit hash or #N> <patch|minor|major|none>. "#N" is the squash commit of the pull request N.
+
+# The rename of the mod is a minor bump: the releases stay at 0.x.
+#12 minor
+# The links and this file do not change the mod.
+#14 none
+#16 none

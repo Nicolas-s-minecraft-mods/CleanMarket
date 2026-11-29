@@ -15,6 +15,11 @@ adds to a squash commit:
 Example from 1.2.3: [patch], [minor], [patch] give 1.2.4, 1.3.0, 1.3.1. A merge commit and a commit with no marker
 keep the version. A commit of Dependabot with no marker counts as [patch].
 
+The file scripts/bump-overrides.txt at REV gives a bump for some commits. This bump replaces the marker of the commit
+title. Each line has a commit and a bump: patch, minor, major or none. The commit is the full hash, or "#N" for the
+squash commit of the pull request N (the "(#N)" at the end of the title). A "# " starts a comment. Use this
+file only when the marker of a merged commit is wrong: the history of develop does not change.
+
 --title adds the commit of a pull request after REV. For a pull request in a stack, give --title for each open pull
 request of the stack, from the bottom pull request to this pull request.
 
@@ -37,6 +42,10 @@ MARKER = re.compile(r"\s\[(patch|minor|major)\](?:\s+\(#\d+\))?\s*$")
 TITLE = re.compile(
     r"^(?P<type>" + "|".join(TYPES) + r")(?:\((?P<scope>[a-z0-9][a-z0-9,/-]*)\))?!?: \S.*\S \[(?P<bump>patch|minor|major)\]$")
 DEPENDABOT = "dependabot[bot]"
+OVERRIDES = "scripts/bump-overrides.txt"
+OVERRIDE = re.compile(r"^(?P<commit>[0-9a-f]{40}|#\d+)\s+(?P<bump>patch|minor|major|none)$")
+# The number of the pull request of a squash commit: the "(#N)" at the end of the title.
+NUMBER = re.compile(r"\(#(\d+)\)\s*$")
 
 
 @dataclass(frozen=True)
@@ -82,6 +91,39 @@ def marker(title, author=""):
     return None
 
 
+def read_overrides(text):
+    """The bumps of the text of scripts/bump-overrides.txt: a dict from the commit key to the bump (None for "none")."""
+    bumps = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        line = re.sub(r"(^|\s)#\s.*$", "", line).strip()
+        if not line:
+            continue
+        found = OVERRIDE.match(line)
+        if not found:
+            raise ValueError(f"{OVERRIDES}:{number}: write \"<full commit hash or #N> <patch|minor|major|none>\".")
+        bump = found.group("bump")
+        bumps[found.group("commit")] = None if bump == "none" else bump
+    return bumps
+
+
+def overrides(rev):
+    """The bumps of scripts/bump-overrides.txt at the commit, or an empty dict when the file does not exist."""
+    found = subprocess.run(("git", "show", f"{rev}:{OVERRIDES}"), capture_output=True, text=True)
+    if found.returncode != 0:
+        return {}
+    return read_overrides(found.stdout)
+
+
+def bump_of(sha, title, author, bumps):
+    """The bump of a commit: the bump of scripts/bump-overrides.txt for its hash or its pull request, else its marker."""
+    if sha in bumps:
+        return bumps[sha]
+    number = NUMBER.search(title)
+    if number and f"#{number.group(1)}" in bumps:
+        return bumps[f"#{number.group(1)}"]
+    return marker(title, author)
+
+
 def without_marker(title):
     """The commit title without the bump marker. The pull request number stays."""
     return re.sub(r"\s\[(?:patch|minor|major)\](?=(?:\s+\(#\d+\))?\s*$)", "", title)
@@ -115,13 +157,14 @@ def history(rev):
     version = base[1] if base else Version(0, 0, 0)
     start = version
     commits = []
+    bumps = overrides(rev)
     log = git("log", "--reverse", "--topo-order", "--no-merges", "--format=%H%x1f%s%x1f%an%x1e", span)
     for record in log.split("\x1e"):
         record = record.strip()
         if not record:
             continue
         sha, title, author = record.split("\x1f")
-        kind = marker(title, author)
+        kind = bump_of(sha, title, author, bumps)
         version = version.bump(kind)
         commits.append(Commit(sha, title, author, kind, version))
     return (base[0] if base else None), start, commits
