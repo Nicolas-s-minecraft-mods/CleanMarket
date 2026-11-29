@@ -1,6 +1,6 @@
-# Markethold
+# Clean Market
 
-<img src="docs/markethold_logo.png" alt="Logo of Markethold" width="128">
+<img src="docs/cleanmarket_logo.png" alt="Logo of Clean Market" width="128">
 
 NeoForge mod: balance of the trades and of the loot, with a list of blocked enchantments.
 
@@ -22,7 +22,7 @@ The mod needs no other mod. The rules and the configuration are in [docs/design.
 
 ## Worlds of Folkhold Balance
 
-A world of Folkhold Balance can use Markethold for the blocked enchantments. The world loses nothing. The config file has a new name (`markethold-server.toml`). To keep a changed list, copy the section `[blockedEnchantments]` to the new file. The steps are in [docs/design.md](docs/design.md#worlds-of-folkhold-balance).
+A world of Folkhold Balance can use Clean Market for the blocked enchantments. The world loses nothing. The config file has a new name (`cleanmarket-server.toml`). To keep a changed list, copy the section `[blockedEnchantments]` to the new file. The steps are in [docs/design.md](docs/design.md#worlds-of-folkhold-balance).
 
 ## Contribute
 

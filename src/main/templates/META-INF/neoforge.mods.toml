@@ -9,14 +9,14 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 displayURL = "https://github.com/Nicolas-s-minecraft-mods/Markethold"
-logoFile = "markethold_logo.png"
+logoFile = "cleanmarket_logo.png"
 logoBlur = false
 # The mod list shows the translated description (key: fml.menu.mods.info.description.<mod_id>) when it exists.
 description = '''${mod_description}'''
 
 # Access to the offers of villagers and to the first cost of an offer.
 [[mixins]]
-config = "markethold.mixins.json"
+config = "cleanmarket.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

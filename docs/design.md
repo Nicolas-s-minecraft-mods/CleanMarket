@@ -1,6 +1,6 @@
-# Markethold design
+# Clean Market design
 
-Markethold is a mod for Minecraft 1.21.1 (NeoForge). It changes the balance of the trades and of the loot, with a list of blocked enchantments. The mod needs no other mod.
+Clean Market is a mod for Minecraft 1.21.1 (NeoForge). It changes the balance of the trades and of the loot, with a list of blocked enchantments. The mod needs no other mod.
 
 ## Blocked enchantments
 
@@ -22,7 +22,7 @@ Classes: `FilteredListing`, `VillagerOffers`.
 
 ### Loot
 
-Class: `BlockedEnchantmentsLootModifier`, a global loot modifier (`markethold:blocked_enchantments`).
+Class: `BlockedEnchantmentsLootModifier`, a global loot modifier (`cleanmarket:blocked_enchantments`).
 
 - Fishing: each blocked enchantment in the fishing loot changes to a random enchantment of `#minecraft:on_random_loot`, with the rules of the trades. The weights of the enchantments give the chance of each new enchantment, as in the vanilla loot functions.
 - The loot modifier reads the id of the table that the game rolls: `minecraft:gameplay/fishing`, not its nested table `gameplay/fishing/treasure` (`LootScope`).
@@ -30,7 +30,7 @@ Class: `BlockedEnchantmentsLootModifier`, a global loot modifier (`markethold:bl
 - The loot modifier does not change the number of items or their types.
 - The enchanting table never gives Mending (tag `#minecraft:in_enchanting_table`). The mod does not change it.
 
-| Source of Mending | Vanilla | Markethold default |
+| Source of Mending | Vanilla | Clean Market default |
 | --- | --- | --- |
 | Librarian, new offer | yes | no (new attempt) |
 | Librarian, existing offer | yes | no (enchantment replaced) |
@@ -44,7 +44,7 @@ When the server loads its config, it logs a warning for each id or tag of `encha
 
 ## Configuration
 
-Section `blockedEnchantments` of `markethold-server.toml`, in the `serverconfig` folder of each world. The config screen of the mod list shows the same values, in English and in French.
+Section `blockedEnchantments` of `cleanmarket-server.toml`, in the `serverconfig` folder of each world. The config screen of the mod list shows the same values, in English and in French.
 
 | Value | Default | Meaning |
 | --- | --- | --- |
@@ -57,16 +57,23 @@ Section `blockedEnchantments` of `markethold-server.toml`, in the `serverconfig`
 
 ## Worlds of Folkhold Balance
 
-Markethold has no items, no entities and no saved data. A world of Folkhold Balance loses nothing. The rules have the same section and the same values, in a config file with a new name. To keep a changed list on a server:
+Clean Market has no items, no entities and no saved data. A world of Folkhold Balance loses nothing. The rules have the same section and the same values, in a config file with a new name. To keep a changed list on a server:
 
 1. Stop the server.
 2. Open `serverconfig/folkhold_balance-server.toml` of the world.
-3. Copy the values of the section `[blockedEnchantments]` to the same section of `serverconfig/markethold-server.toml`. If this file does not exist, start the server one time with Markethold to make it.
+3. Copy the values of the section `[blockedEnchantments]` to the same section of `serverconfig/cleanmarket-server.toml`. If this file does not exist, start the server one time with Clean Market to make it.
 4. Start the server.
 
-Do not use Markethold and the blocked enchantments of Folkhold Balance in the same game. The two filters then do the same work two times.
+Do not use Clean Market and the blocked enchantments of Folkhold Balance in the same game. The two filters then do the same work two times.
+
+## Ids of the namespace `markethold`
+
+Some worlds and data packs use the namespace `markethold` for the ids of the mod. The mod reads these ids as the ids of the mod (class `LegacyIds`):
+
+- The registry of the loot modifier types has the alias `markethold:blocked_enchantments` for `cleanmarket:blocked_enchantments`. A loot modifier file of a data pack with this type loads.
+- When the config file `cleanmarket-server.toml` does not exist, the mod copies `markethold-server.toml` of the same folder. The folders are `config`, `defaultconfigs` and the folder `serverconfig` of the world.
 
 ## Tests
 
 - JUnit (`src/test`): the filter of the config entries (`EnchantmentFilterTest`), the price of a book offer (`BookOffersTest`) and the groups of loot tables (`LootScopeTest`).
-- GameTest (`src/gametest`, template `markethold:bench`): `BlockedEnchantmentGameTests`. The tests check the filter of all the listings, 1,000 book offers and the clean of the existing offers. They also check a cured zombie villager, the wandering trader, 1,000 rolls of the fishing table and the chest loot.
+- GameTest (`src/gametest`, template `cleanmarket:bench`): `BlockedEnchantmentGameTests`. The tests check the filter of all the listings, 1,000 book offers and the clean of the existing offers. They also check a cured zombie villager, the wandering trader, 1,000 rolls of the fishing table and the chest loot.
