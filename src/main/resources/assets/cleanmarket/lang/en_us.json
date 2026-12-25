@@ -1,6 +1,6 @@
 {
   "cleanmarket.name": "Clean Market",
-  "fml.menu.mods.info.description.cleanmarket": "Balance of the trades and of the loot, with a list of blocked enchantments.",
+  "neoforge.screen.mods.info.description.cleanmarket": "Balance of the trades and of the loot, with a list of blocked enchantments.",
   "cleanmarket.configuration.title": "Clean Market configuration",
   "cleanmarket.configuration.blockedEnchantments": "Blocked enchantments",
   "cleanmarket.configuration.enchantments": "Enchantments",
