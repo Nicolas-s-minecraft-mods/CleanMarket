@@ -1,6 +1,6 @@
 {
   "cleanmarket.name": "Clean Market",
-  "fml.menu.mods.info.description.cleanmarket": "Équilibrage des échanges et du butin, avec une liste d'enchantements bloqués.",
+  "neoforge.screen.mods.info.description.cleanmarket": "Équilibrage des échanges et du butin, avec une liste d'enchantements bloqués.",
   "cleanmarket.configuration.title": "Configuration de Clean Market",
   "cleanmarket.configuration.blockedEnchantments": "Enchantements bloqués",
   "cleanmarket.configuration.enchantments": "Enchantements",

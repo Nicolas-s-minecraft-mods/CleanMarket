@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -77,7 +76,7 @@ public final class BlockedEnchantments {
             return false;
         }
         boolean book = stack.is(Items.ENCHANTED_BOOK);
-        Iterable<Holder<Enchantment>> candidates = registry.registryOrThrow(Registries.ENCHANTMENT).getTagOrEmpty(pool);
+        Iterable<Holder<Enchantment>> candidates = registry.lookupOrThrow(Registries.ENCHANTMENT).getTagOrEmpty(pool);
         for (DataComponentType<ItemEnchantments> component : components()) {
             ItemEnchantments enchantments = stack.get(component);
             if (enchantments == null) {
@@ -95,17 +94,17 @@ public final class BlockedEnchantments {
             }
             result.removeIf(blocked::contains);
             for (Holder<Enchantment> old : blocked) {
-                List<WeightedEntry.Wrapper<Holder<Enchantment>>> possible = new ArrayList<>();
+                List<Holder<Enchantment>> possible = new ArrayList<>();
                 for (Holder<Enchantment> candidate : candidates) {
                     if (!filter.test(candidate) && (book || stack.supportsEnchantment(candidate))
                             && isCompatible(candidate, result)) {
-                        possible.add(WeightedEntry.wrap(candidate, weighted ? candidate.value().getWeight() : 1));
+                        possible.add(candidate);
                     }
                 }
-                Optional<WeightedEntry.Wrapper<Holder<Enchantment>>> picked = WeightedRandom.getRandomItem(random,
-                        possible);
+                Optional<Holder<Enchantment>> picked = WeightedRandom.getRandomItem(random, possible,
+                        candidate -> weighted ? candidate.value().getWeight() : 1);
                 if (picked.isPresent()) {
-                    Holder<Enchantment> replacement = picked.get().data();
+                    Holder<Enchantment> replacement = picked.get();
                     result.set(replacement, BookOffers.replacementLevel(enchantments.getLevel(old),
                             replacement.value().getMinLevel(), replacement.value().getMaxLevel()));
                 }
