@@ -2,11 +2,12 @@
   "required": true,
   "minVersion": "0.8",
   "package": "io.github.nicolasgoyon.cleanmarket.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractVillagerAccessor",
     "MerchantOfferAccessor",
-    "ServerConfigFileMixin"
+    "ServerConfigFileMixin",
+    "VillagerTradeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,6 +1,6 @@
 # Clean Market design
 
-Clean Market is a mod for Minecraft 1.21.1 (NeoForge). It changes the balance of the trades and of the loot, with a list of blocked enchantments. The mod needs no other mod.
+Clean Market is a mod for Minecraft 26.1.2 (NeoForge). It changes the balance of the trades and of the loot, with a list of blocked enchantments. The mod needs no other mod.
 
 ## Blocked enchantments
 
@@ -8,17 +8,16 @@ Villagers do not sell the blocked enchantments, and fishing does not give them. 
 
 ### Trades
 
-Classes: `FilteredListing`, `VillagerOffers`.
+Classes: `FilteredTrades`, `VillagerTradeMixin`, `VillagerOffers`.
 
 - The result of a trade offer never has a blocked enchantment, as an enchantment or as a stored enchantment of a book.
-- The filter wraps each trade listing of the villagers and of the wandering trader, also the listings of other mods. The listener has the lowest priority, so it runs after the listeners of the other mods.
-- When an offer has a blocked enchantment, the listing makes the offer again, up to `rerollAttempts` times. When all the attempts fail, the villager takes an offer from a different listing.
+- The filter applies to each trade of the registry `minecraft:villager_trade`: the trades of the villagers and of the wandering trader, also the trades of data packs, of other mods and of the experiment "Villager Trade Rebalance".
+- When an offer has a blocked enchantment, the trade makes the offer again, up to `rerollAttempts` times. When all the attempts fail, the villager takes an offer from a different trade.
 - When a villager or a wandering trader joins a level, each blocked enchantment in its offers changes to a random enchantment of `#minecraft:tradeable`. Each enchantment of the tag has the same chance.
 - The new enchantment is compatible with the other enchantments of the item. For an item that is not a book, the item supports the new enchantment. The level stays the same, in the range of the new enchantment.
 - A vanilla book offer (one stored enchantment for emeralds) gets a new price from the vanilla formula (`BookOffers`). The uses, the demand and the other values of the offer stay the same.
 - A villager with no offers yet does not change: the filter does not make its offers.
 - A cured zombie villager gets its offers after it joins the level. The mod cleans these offers after the conversion.
-- The trades of the experiment "Villager Trade Rebalance" do not go through the NeoForge trade events. The filter does not see their new offers. The offers change when the villager joins a level again.
 
 ### Loot
 
@@ -76,4 +75,4 @@ Some worlds and data packs use the namespace `markethold` for the ids of the mod
 ## Tests
 
 - JUnit (`src/test`): the filter of the config entries (`EnchantmentFilterTest`), the price of a book offer (`BookOffersTest`) and the groups of loot tables (`LootScopeTest`).
-- GameTest (`src/gametest`, template `cleanmarket:bench`): `BlockedEnchantmentGameTests`. The tests check the filter of all the listings, 1,000 book offers and the clean of the existing offers. They also check a cured zombie villager, the wandering trader, 1,000 rolls of the fishing table and the chest loot.
+- GameTest (`src/gametest`, template `cleanmarket:bench`): `BlockedEnchantmentGameTests`. The tests check all the trades of the registry, 1,000 book offers and the clean of the existing offers. They also check a cured zombie villager, the wandering trader, 1,000 rolls of the fishing table and the chest loot.

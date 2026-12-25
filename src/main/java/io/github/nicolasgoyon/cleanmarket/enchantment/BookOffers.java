@@ -1,7 +1,8 @@
 package io.github.nicolasgoyon.cleanmarket.enchantment;
 
 /**
- * The vanilla rules of an enchanted book offer of a librarian ({@code VillagerTrades.EnchantBookForEmeralds}).
+ * The vanilla rules of an enchanted book offer of a librarian (loot function {@code minecraft:enchant_randomly} and
+ * {@code VillagerTrade}).
  */
 public final class BookOffers {
     /** The largest price of a book, in emeralds. */

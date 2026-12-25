@@ -77,7 +77,7 @@ public record EnchantmentFilter(Set<String> ids, Set<String> tags) {
      * @return true if the enchantment is in the filter
      */
     public boolean test(Holder<Enchantment> enchantment) {
-        boolean byId = enchantment.unwrapKey().map(key -> ids.contains(key.location().toString())).orElse(false);
+        boolean byId = enchantment.unwrapKey().map(key -> ids.contains(key.identifier().toString())).orElse(false);
         return byId || (!tags.isEmpty() && enchantment.tags().anyMatch(tag -> tags.contains(tag.location().toString())));
     }
 }
