@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.nicolasgoyon.cleanmarket.config.CleanMarketConfig;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -21,13 +21,13 @@ public final class BlockedEnchantmentsLootModifier extends LootModifier {
     public static final MapCodec<BlockedEnchantmentsLootModifier> CODEC = RecordCodecBuilder.mapCodec(
             instance -> codecStart(instance).apply(instance, BlockedEnchantmentsLootModifier::new));
 
-    public BlockedEnchantmentsLootModifier(LootItemCondition[] conditions) {
-        super(conditions);
+    public BlockedEnchantmentsLootModifier(LootItemCondition[] conditions, int priority) {
+        super(conditions, priority);
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        ResourceLocation table = context.getQueriedLootTableId();
+        Identifier table = context.getQueriedLootTableId();
         if (!CleanMarketConfig.SPEC.isLoaded() || !appliesTo(LootScope.of(table.getNamespace(), table.getPath()))) {
             return generatedLoot;
         }

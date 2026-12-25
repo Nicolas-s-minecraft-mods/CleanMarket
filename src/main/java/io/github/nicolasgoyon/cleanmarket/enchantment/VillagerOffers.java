@@ -3,12 +3,10 @@ package io.github.nicolasgoyon.cleanmarket.enchantment;
 import io.github.nicolasgoyon.cleanmarket.config.CleanMarketConfig;
 import io.github.nicolasgoyon.cleanmarket.mixin.AbstractVillagerAccessor;
 import io.github.nicolasgoyon.cleanmarket.mixin.MerchantOfferAccessor;
-import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -16,31 +14,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
-/** Removes the blocked enchantments from the offers of villagers and wandering traders. */
+/** Removes the blocked enchantments from the existing offers of villagers and wandering traders. */
 public final class VillagerOffers {
     private VillagerOffers() {
-    }
-
-    /**
-     * Wraps each villager listing in a {@link FilteredListing}. Register this listener with
-     * {@link EventPriority#LOWEST}: the filter then also wraps the listings that other mods add.
-     */
-    public static void onVillagerTrades(VillagerTradesEvent event) {
-        for (List<ItemListing> listings : event.getTrades().values()) {
-            FilteredListing.wrapAll(listings);
-        }
-    }
-
-    /** Wraps each wandering trader listing in a {@link FilteredListing}. Register with {@link EventPriority#LOWEST}. */
-    public static void onWandererTrades(WandererTradesEvent event) {
-        FilteredListing.wrapAll(event.getGenericTrades());
-        FilteredListing.wrapAll(event.getRareTrades());
     }
 
     /** Cleans the existing offers of a villager or a wandering trader when it joins a server level. */

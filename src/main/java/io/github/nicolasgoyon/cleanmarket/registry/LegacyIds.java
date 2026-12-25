@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -33,7 +33,7 @@ public final class LegacyIds {
      */
     public static void addAliases(DeferredRegister<?> register) {
         for (DeferredHolder<?, ?> entry : register.getEntries()) {
-            register.addAlias(ResourceLocation.fromNamespaceAndPath(NAMESPACE, entry.getId().getPath()), entry.getId());
+            register.addAlias(Identifier.fromNamespaceAndPath(NAMESPACE, entry.getId().getPath()), entry.getId());
         }
     }
 

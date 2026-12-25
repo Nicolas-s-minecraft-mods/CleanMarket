@@ -6,7 +6,6 @@ import io.github.nicolasgoyon.cleanmarket.enchantment.BlockedEnchantmentIds;
 import io.github.nicolasgoyon.cleanmarket.enchantment.VillagerOffers;
 import io.github.nicolasgoyon.cleanmarket.registry.LegacyIds;
 import io.github.nicolasgoyon.cleanmarket.registry.ModLootModifiers;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -30,9 +29,6 @@ public final class CleanMarket {
         ModLootModifiers.register(modEventBus);
         modEventBus.addListener(BlockedEnchantmentIds::onConfigLoad);
         modEventBus.addListener(BlockedEnchantmentIds::onConfigReload);
-        // Lowest priority: the filter also wraps the trade listings that other mods add.
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, VillagerOffers::onVillagerTrades);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, VillagerOffers::onWandererTrades);
         NeoForge.EVENT_BUS.addListener(VillagerOffers::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(VillagerOffers::onConversion);
         LOGGER.debug("{} {} starts", MOD_ID, container.getModInfo().getVersion());

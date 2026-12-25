@@ -1,7 +1,7 @@
 package io.github.nicolasgoyon.cleanmarket.mixin;
 
 import javax.annotation.Nullable;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.item.trading.MerchantOffers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

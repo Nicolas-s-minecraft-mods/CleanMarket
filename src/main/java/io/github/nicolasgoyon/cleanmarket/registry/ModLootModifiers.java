@@ -10,8 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Global loot modifiers of Clean Market. The file {@code data/neoforge/loot_modifiers/global_loot_modifiers.json}
- * enables them.
+ * Global loot modifiers of Clean Market. The files of the folder {@code data/cleanmarket/loot_modifiers} enable them.
  */
 public final class ModLootModifiers {
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> SERIALIZERS =

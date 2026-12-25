@@ -4,7 +4,7 @@ import io.github.nicolasgoyon.cleanmarket.CleanMarket;
 import io.github.nicolasgoyon.cleanmarket.config.CleanMarketConfig;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -34,17 +34,17 @@ public final class BlockedEnchantmentIds {
         if (event.getConfig().getSpec() != CleanMarketConfig.SPEC || server == null) {
             return;
         }
-        Registry<Enchantment> registry = server.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        Registry<Enchantment> registry = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         EnchantmentFilter filter = BlockedEnchantments.filter();
         for (String id : filter.ids()) {
-            ResourceLocation location = ResourceLocation.tryParse(id);
+            Identifier location = Identifier.tryParse(id);
             if (location == null || !registry.containsKey(location)) {
                 CleanMarket.LOGGER.warn("Blocked enchantments: the enchantment {} does not exist", id);
             }
         }
         for (String tag : filter.tags()) {
-            ResourceLocation location = ResourceLocation.tryParse(tag);
-            if (location == null || registry.getTag(TagKey.create(Registries.ENCHANTMENT, location)).isEmpty()) {
+            Identifier location = Identifier.tryParse(tag);
+            if (location == null || registry.get(TagKey.create(Registries.ENCHANTMENT, location)).isEmpty()) {
                 CleanMarket.LOGGER.warn("Blocked enchantments: the enchantment tag #{} does not exist", tag);
             }
         }

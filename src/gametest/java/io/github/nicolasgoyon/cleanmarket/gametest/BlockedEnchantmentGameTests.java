@@ -1,7 +1,6 @@
 package io.github.nicolasgoyon.cleanmarket.gametest;
 
-import io.github.nicolasgoyon.cleanmarket.CleanMarket;
-import io.github.nicolasgoyon.cleanmarket.enchantment.FilteredListing;
+import io.github.nicolasgoyon.cleanmarket.config.CleanMarketConfig;
 import io.github.nicolasgoyon.cleanmarket.enchantment.VillagerOffers;
 import io.github.nicolasgoyon.cleanmarket.mixin.AbstractVillagerAccessor;
 import java.util.ArrayList;
@@ -11,33 +10,34 @@ import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
-import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
-import net.minecraft.world.entity.npc.VillagerType;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.item.trading.VillagerTrade;
+import net.minecraft.world.item.trading.VillagerTrades;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -45,71 +45,64 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * In-game tests for the blocked enchantments (default config: Mending only). The tests use the template
  * {@code cleanmarket:bench}.
  */
-@GameTestHolder(CleanMarket.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class BlockedEnchantmentGameTests {
     private static final int ROLLS = 1000;
-    /** The number of offers from each librarian listing. */
-    private static final int LISTING_ROLLS = 200;
+    /** The number of offers from each trade of the registry. */
+    private static final int TRADE_ROLLS = 200;
 
     private BlockedEnchantmentGameTests() {
     }
 
-    /** The filter wraps each listing of each profession and of the wandering trader. */
+    /**
+     * No trade of the registry gives an offer with Mending: the trades of all the professions and of the wandering
+     * trader.
+     */
     @GameTest(template = "bench", batch = "cleanmarket_enchantments")
-    public static void allTradeListingsAreFiltered(GameTestHelper helper) {
-        VillagerTrades.TRADES.forEach((profession, levels) -> levels.values().forEach(listings -> {
-            for (ItemListing listing : listings) {
-                helper.assertTrue(listing instanceof FilteredListing,
-                        "A listing of " + profession + " is not filtered: " + listing);
+    public static void noTradeGivesMending(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Villager villager = librarian(helper);
+        int offers = 0;
+        for (VillagerTrade trade : level.registryAccess().lookupOrThrow(Registries.VILLAGER_TRADE)) {
+            LootContext context = tradeContext(level, villager, 7L);
+            for (int i = 0; i < TRADE_ROLLS; i++) {
+                MerchantOffer offer = trade.getOffer(context);
+                if (offer != null) {
+                    offers++;
+                    helper.assertFalse(hasMending(offer.getResult()), "A trade gives Mending");
+                }
             }
-        }));
-        VillagerTrades.WANDERING_TRADER_TRADES.values().forEach(listings -> {
-            for (ItemListing listing : listings) {
-                helper.assertTrue(listing instanceof FilteredListing, "A listing of the wandering trader is not filtered");
-            }
-        });
+        }
+        helper.assertTrue(offers > 0, "The trades give no offer: the test proves nothing");
+        villager.discard();
         helper.succeed();
     }
 
     /**
      * 1,000 vanilla book offers with fixed seeds contain Mending. With the filter, the same 1,000 offers are all
-     * enchanted books, with no Mending. The librarian listings of all levels never give Mending.
+     * enchanted books, with no Mending.
      */
     @GameTest(template = "bench", batch = "cleanmarket_enchantments")
     public static void bookOffersHaveNoMending(GameTestHelper helper) {
-        Villager librarian = helper.spawn(EntityType.VILLAGER, new Vec3(2.5, 1, 2.5));
-        librarian.setVillagerData(new VillagerData(VillagerType.PLAINS, VillagerProfession.LIBRARIAN, 1));
-        ItemListing vanilla = new VillagerTrades.EnchantBookForEmeralds(1, EnchantmentTags.TRADEABLE);
-        ItemListing filtered = new FilteredListing(vanilla);
+        ServerLevel level = helper.getLevel();
+        Villager librarian = librarian(helper);
+        VillagerTrade trade = level.registryAccess().lookupOrThrow(Registries.VILLAGER_TRADE)
+                .getValueOrThrow(VillagerTrades.LIBRARIAN_1_EMERALD_AND_BOOK_ENCHANTED_BOOK);
         int vanillaMending = 0;
         for (int seed = 1; seed <= ROLLS; seed++) {
-            MerchantOffer before = vanilla.getOffer(librarian, RandomSource.create(seed));
-            if (hasMending(before.getResult())) {
+            if (hasMending(vanillaOffer(trade, tradeContext(level, librarian, seed)).getResult())) {
                 vanillaMending++;
             }
-            MerchantOffer after = filtered.getOffer(librarian, RandomSource.create(seed));
-            helper.assertTrue(after != null, "The filtered listing gives no offer for the seed " + seed);
+            MerchantOffer after = trade.getOffer(tradeContext(level, librarian, seed));
+            helper.assertTrue(after != null, "The filtered trade gives no offer for the seed " + seed);
             helper.assertTrue(after.getResult().is(Items.ENCHANTED_BOOK), "The offer is not an enchanted book");
             helper.assertFalse(hasMending(after.getResult()), "A filtered book offer has Mending, seed " + seed);
         }
         helper.assertTrue(vanillaMending > 0, "The vanilla offers have no Mending: the test proves nothing");
-        RandomSource random = RandomSource.create(7L);
-        for (ItemListing[] listings : VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN).values()) {
-            for (ItemListing listing : listings) {
-                for (int i = 0; i < LISTING_ROLLS; i++) {
-                    MerchantOffer offer = listing.getOffer(librarian, random);
-                    helper.assertTrue(offer == null || !hasMending(offer.getResult()), "A librarian offer has Mending");
-                }
-            }
-        }
         librarian.discard();
         helper.succeed();
     }
@@ -129,15 +122,15 @@ public final class BlockedEnchantmentGameTests {
         pickaxe.enchant(efficiency, 3);
         MerchantOffers offers = new MerchantOffers();
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 40), Optional.of(new ItemCost(Items.BOOK)),
-                EnchantedBookItem.createForEnchantment(new EnchantmentInstance(mending, 1)), 3, 12, 5, 0.2F, 2));
+                EnchantmentHelper.createBook(new EnchantmentInstance(mending, 1)), 3, 12, 5, 0.2F, 2));
         offers.add(new MerchantOffer(new ItemCost(Items.PAPER, 24), new ItemStack(Items.EMERALD), 16, 2, 0.05F));
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), Optional.empty(), pickaxe, 1, 3, 10, 0.2F, 0));
 
         Villager villager = new Villager(EntityType.VILLAGER, level);
-        villager.setVillagerData(new VillagerData(VillagerType.PLAINS, VillagerProfession.LIBRARIAN, 2));
+        villager.setVillagerData(villagerData(level, 2));
         villager.setOffers(offers);
         Vec3 position = helper.absoluteVec(new Vec3(2.5, 1, 2.5));
-        villager.moveTo(position.x, position.y, position.z);
+        villager.snapTo(position.x, position.y, position.z);
         level.addFreshEntity(villager);
 
         MerchantOffers after = villager.getOffers();
@@ -188,17 +181,17 @@ public final class BlockedEnchantmentGameTests {
     public static void curedZombieVillagerLosesMending(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ZombieVillager zombie = helper.spawn(EntityType.ZOMBIE_VILLAGER, new Vec3(2.5, 1, 2.5));
-        zombie.setVillagerData(new VillagerData(VillagerType.PLAINS, VillagerProfession.LIBRARIAN, 2));
+        zombie.setVillagerData(villagerData(level, 2));
         MerchantOffers offers = new MerchantOffers();
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 40), Optional.of(new ItemCost(Items.BOOK)),
-                EnchantedBookItem.createForEnchantment(
+                EnchantmentHelper.createBook(
                         new EnchantmentInstance(enchantment(level, Enchantments.MENDING), 1)), 12, 5, 0.2F));
         zombie.setTradeOffers(offers);
         // A conversion time of 1 tick: the conversion ends at the next tick of the zombie villager.
-        CompoundTag data = new CompoundTag();
+        TagValueOutput data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         zombie.saveWithoutId(data);
         data.putInt("ConversionTime", 1);
-        zombie.load(data);
+        zombie.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.buildResult()));
         helper.succeedWhen(() -> {
             List<Villager> villagers = level.getEntitiesOfClass(Villager.class, helper.getBounds());
             helper.assertTrue(villagers.size() == 1, "The zombie villager is not cured");
@@ -216,14 +209,14 @@ public final class BlockedEnchantmentGameTests {
     public static void wanderingTraderLosesMending(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         WanderingTrader trader = new WanderingTrader(EntityType.WANDERING_TRADER, level);
-        // The trader makes its offers with the filtered listings, then gets a Mending offer.
+        // The trader makes its offers with the filtered trades, then gets a Mending offer.
         MerchantOffers offers = trader.getOffers();
         int count = offers.size();
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 30), Optional.of(new ItemCost(Items.BOOK)),
-                EnchantedBookItem.createForEnchantment(
+                EnchantmentHelper.createBook(
                         new EnchantmentInstance(enchantment(level, Enchantments.MENDING), 1)), 1, 1, 0.05F));
         Vec3 position = helper.absoluteVec(new Vec3(2.5, 1, 2.5));
-        trader.moveTo(position.x, position.y, position.z);
+        trader.snapTo(position.x, position.y, position.z);
         level.addFreshEntity(trader);
         MerchantOffers after = trader.getOffers();
         helper.assertTrue(after.size() == count + 1, "The trader lost or got offers");
@@ -314,6 +307,41 @@ public final class BlockedEnchantmentGameTests {
         helper.succeed();
     }
 
+    private static Villager librarian(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new Vec3(2.5, 1, 2.5));
+        villager.setVillagerData(villagerData(helper.getLevel(), 1));
+        return villager;
+    }
+
+    /** The data of a librarian of the plains. */
+    private static VillagerData villagerData(ServerLevel level, int villagerLevel) {
+        return new VillagerData(
+                level.registryAccess().lookupOrThrow(Registries.VILLAGER_TYPE).getOrThrow(VillagerType.PLAINS),
+                level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                        .getOrThrow(VillagerProfession.LIBRARIAN),
+                villagerLevel);
+    }
+
+    /** The context that the game gives to a trade, with a fixed seed. */
+    private static LootContext tradeContext(ServerLevel level, Villager villager, long seed) {
+        return new LootContext.Builder(new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, villager.position())
+                .withParameter(LootContextParams.THIS_ENTITY, villager)
+                .withParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED, Unit.INSTANCE)
+                .create(LootContextParamSets.VILLAGER_TRADE))
+                .withOptionalRandomSeed(seed).create(Optional.empty());
+    }
+
+    /** The offer of a trade with no filter. */
+    private static MerchantOffer vanillaOffer(VillagerTrade trade, LootContext context) {
+        CleanMarketConfig.BLOCKED_IN_TRADES.set(false);
+        try {
+            return trade.getOffer(context);
+        } finally {
+            CleanMarketConfig.BLOCKED_IN_TRADES.set(true);
+        }
+    }
+
     private static boolean hasMending(ItemStack stack) {
         return hasEnchantment(stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY), Enchantments.MENDING)
                 || hasEnchantment(stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY),
@@ -325,6 +353,6 @@ public final class BlockedEnchantmentGameTests {
     }
 
     private static Holder<Enchantment> enchantment(ServerLevel level, ResourceKey<Enchantment> key) {
-        return level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
+        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
     }
 }
